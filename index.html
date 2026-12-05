@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strategy Emphasis Proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout idea: the program site pattern. Sticky white header, navy hero, stats band, wash background cards, navy footer. Single light theme by choice. */
+  --navy: #002e5d;
+  --royal: #003da5;
+  --wash: #eef1f5;
+  --hairline: #e5e5e5;
+  --slate: #666666;
+  --ink: #1a1a1a;
+  --white: #ffffff;
+  --radius: 8px;
+  --pad-x: 56px;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--wash);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+}
+h1, h2, h3 { font-family: var(--sans); font-weight: 600; color: var(--navy); margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--royal); }
+a:focus-visible, .btn:focus-visible { outline: 3px solid var(--royal); outline-offset: 3px; }
+.inner { max-width: 1240px; margin: 0 auto; padding: 0 var(--pad-x); }
+
+/* Header */
+.site-header { position: sticky; top: 0; z-index: 10; background: var(--white); border-bottom: 1px solid var(--hairline); }
+.site-header .inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 72px; }
+.brand { text-decoration: none; display: flex; flex-direction: column; line-height: 1.15; }
+.brand b { font-size: 19px; font-weight: 600; color: var(--navy); letter-spacing: -0.2px; }
+.brand span { font-size: 10.5px; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: var(--slate); margin-top: 3px; }
+.nav { display: flex; gap: 28px; }
+.nav a { font-size: 13px; letter-spacing: 0.26px; color: var(--ink); text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
+.nav a:hover { border-bottom-color: var(--navy); }
+.btn { display: inline-block; text-decoration: none; text-transform: uppercase; font-weight: 600; font-size: 12px; letter-spacing: 0.96px; padding: 10px 22px; border-radius: 2px; border: 1px solid var(--navy); background: var(--navy); color: var(--white); }
+.btn:hover { background: var(--royal); border-color: var(--royal); }
+.btn.light { background: var(--white); color: var(--navy); border-color: var(--white); font-size: 13px; letter-spacing: 0.52px; padding: 14px 26px; border-radius: 0; }
+.btn.light:hover { background: var(--wash); border-color: var(--wash); }
+.btn.ghost { background: transparent; color: var(--white); border-color: rgba(255,255,255,0.7); font-size: 13px; letter-spacing: 0.52px; padding: 14px 26px; border-radius: 0; }
+.btn.ghost:hover { background: rgba(255,255,255,0.12); }
+
+/* Hero */
+.hero { background: linear-gradient(135deg, #002e5d 0%, #002e5d 45%, #00408f 100%); color: var(--white); padding: 96px 0 88px; position: relative; overflow: hidden; }
+.hero::after { content: ""; position: absolute; right: -120px; top: -140px; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.10), rgba(255,255,255,0) 70%); }
+.hero .inner { position: relative; z-index: 1; }
+.eyebrow { font-size: 12px; font-weight: 500; letter-spacing: 1.44px; text-transform: uppercase; color: var(--slate); margin-bottom: 14px; }
+.hero .eyebrow { color: rgba(255,255,255,0.78); }
+.hero h1 { color: var(--white); font-size: clamp(40px, 6.4vw, 72px); line-height: 1.05; letter-spacing: -1.4px; max-width: 14ch; }
+.hero .sub { font-size: clamp(18px, 2vw, 22px); font-weight: 300; line-height: 1.5; max-width: 52ch; margin-top: 24px; color: rgba(255,255,255,0.92); }
+.hero .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
+.hero .disclaimer { margin-top: 32px; font-size: 13px; color: rgba(255,255,255,0.72); }
+
+/* Stats band */
+.stats { background: var(--white); border-bottom: 1px solid var(--hairline); }
+.stats .inner { display: grid; grid-template-columns: repeat(4, 1fr); }
+.stat { padding: 36px 24px; border-left: 1px solid var(--hairline); }
+.stat:first-child { border-left: 0; padding-left: 0; }
+.stat b { display: block; font-size: 52px; line-height: 1; font-weight: 600; color: var(--navy); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.stat span { display: block; margin-top: 10px; font-size: 14px; color: var(--slate); }
+
+/* Sections */
+section { padding: 72px 0 8px; scroll-margin-top: 72px; }
+section:last-of-type { padding-bottom: 72px; }
+h2 { font-size: 32px; line-height: 1.2; letter-spacing: -0.5px; }
+.lead { color: var(--slate); max-width: 68ch; margin-top: 10px; margin-bottom: 32px; }
+
+.callout { font-size: clamp(19px, 2.2vw, 24px); line-height: 1.45; font-weight: 300; color: var(--navy); max-width: 62ch; margin: 20px 0 36px; padding-left: 22px; border-left: 4px solid var(--navy); }
+ol.reasons { list-style: none; counter-reset: why; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
+ol.reasons li { counter-increment: why; display: grid; grid-template-columns: 64px minmax(220px, 1fr) 2fr; gap: 24px; align-items: baseline; padding: 22px 0; border-bottom: 1px solid var(--hairline); font-size: 17px; }
+ol.reasons li::before { content: counter(why, decimal-leading-zero); font-weight: 600; color: var(--royal); font-variant-numeric: tabular-nums; }
+ol.reasons li b { color: var(--navy); font-weight: 600; font-size: 19px; line-height: 1.3; }
+ol.reasons li span { color: var(--ink); }
+.compare-cols { display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px; align-items: stretch; }
+.col { background: var(--white); border: 1px solid var(--hairline); border-radius: var(--radius); padding: 28px; }
+.col h3 { font-size: 22px; line-height: 1.25; letter-spacing: -0.22px; margin-bottom: 14px; }
+.col p { font-size: 15px; }
+.col-tag { font-size: 12px; font-weight: 500; letter-spacing: 1.44px; text-transform: uppercase; color: var(--slate); margin-bottom: 8px; }
+.prop-col { border-top: 4px solid var(--navy); }
+.acme-col { border-top: 4px solid var(--slate); }
+.prop-col ol.steps { max-width: none; }
+.prop-col ol.steps li { border: 0; border-bottom: 1px solid var(--hairline); border-radius: 0; padding: 12px 0; background: transparent; }
+.prop-col ol.steps li:last-child { border-bottom: 0; }
+.prop-col ol.steps { gap: 0; }
+.callout.feedback { margin: 36px 0 0; }
+.card.acme { max-width: 80ch; }
+.sub-h { font-size: 22px; margin: 40px 0 16px; }
+.cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.card { background: var(--white); border: 1px solid var(--hairline); border-radius: var(--radius); padding: 28px; }
+.card h3 { font-size: 22px; line-height: 1.25; letter-spacing: -0.22px; margin-bottom: 10px; }
+.card p { font-size: 15px; }
+
+.table-wrap { overflow-x: auto; background: var(--white); border: 1px solid var(--hairline); border-radius: var(--radius); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.table-wrap.wide table { min-width: 760px; }
+.table-wrap.mid table { min-width: 660px; }
+th, td { text-align: left; vertical-align: top; padding: 14px 18px; border-bottom: 1px solid var(--hairline); }
+tr:last-child th, tr:last-child td { border-bottom: 0; }
+thead th { font-size: 12px; font-weight: 500; letter-spacing: 0.96px; text-transform: uppercase; color: var(--slate); background: #f5f5f5; }
+tbody th { font-size: 14px; font-weight: 600; color: var(--navy); width: 17%; background: var(--white); }
+.proposed { font-weight: 600; color: var(--royal); }
+
+.emph { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.emph .card { display: flex; flex-direction: column; gap: 16px; }
+.emph .dept { font-size: 12px; font-weight: 500; letter-spacing: 1.44px; text-transform: uppercase; color: var(--slate); }
+.emph h3 { font-size: 26px; margin: 4px 0 0; }
+.can { font-size: 15px; }
+ul.courses { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
+ul.courses li { display: grid; grid-template-columns: 104px 1fr; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--hairline); align-items: baseline; }
+.code { font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--royal); white-space: nowrap; }
+.ctitle { font-size: 15px; font-weight: 500; }
+.note { font-size: 13px; color: var(--slate); line-height: 1.55; margin-top: auto; }
+.note b { color: var(--ink); font-weight: 600; }
+
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; gap: 12px; max-width: 80ch; }
+ol.steps li { counter-increment: step; display: grid; grid-template-columns: 56px 1fr; align-items: baseline; background: var(--white); border: 1px solid var(--hairline); border-radius: var(--radius); padding: 18px 22px; font-size: 15px; }
+ol.steps li b { color: var(--navy); font-weight: 600; }
+ol.steps li::before { content: counter(step, decimal-leading-zero); font-weight: 600; color: var(--royal); font-variant-numeric: tabular-nums; }
+
+.contact { margin-top: 40px; background: var(--white); border: 1px solid var(--hairline); border-radius: var(--radius); padding: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+.contact h3 { font-size: 24px; }
+.contact p { color: var(--slate); margin-top: 6px; max-width: 56ch; }
+.contact .who { font-size: 14px; color: var(--ink); margin-top: 10px; }
+
+.sources { font-size: 14px; color: var(--slate); columns: 2 320px; column-gap: 40px; padding-left: 18px; margin: 0; }
+.sources li { margin-bottom: 6px; break-inside: avoid; }
+
+/* Footer */
+footer { background: var(--navy); color: var(--white); margin-top: 72px; padding: 72px 0 40px; font-size: 13px; }
+.foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
+.foot-grid h4 { margin: 0 0 14px; font-size: 12px; font-weight: 500; letter-spacing: 1.44px; text-transform: uppercase; color: rgba(255,255,255,0.7); }
+.foot-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.foot-grid a { color: var(--white); text-decoration: none; }
+.foot-grid a:hover { text-decoration: underline; }
+.foot-brand b { display: block; font-size: 19px; font-weight: 600; letter-spacing: -0.2px; }
+.foot-brand p { margin-top: 12px; max-width: 46ch; color: rgba(255,255,255,0.82); line-height: 1.6; }
+.foot-base { margin-top: 48px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); }
+
+@media (max-width: 1000px) {
+  :root { --pad-x: 32px; }
+  .nav { display: none; }
+  .cards3 { grid-template-columns: repeat(2, 1fr); }
+  .compare-cols { grid-template-columns: 1fr; }
+  .emph { grid-template-columns: 1fr; }
+  .stats .inner { grid-template-columns: repeat(2, 1fr); }
+  .stat:nth-child(3) { border-left: 0; padding-left: 0; }
+  .stat:nth-child(n+3) { border-top: 1px solid var(--hairline); }
+  .foot-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 720px) {
+  :root { --pad-x: 20px; }
+  .hero { padding: 64px 0 56px; }
+  .cards3, .emph { grid-template-columns: 1fr; }
+  .site-header .inner { height: 64px; }
+  section { padding-top: 56px; scroll-margin-top: 64px; }
+  .stat { padding: 24px 16px; }
+  .stat b { font-size: 40px; }
+  ul.courses li { grid-template-columns: 92px 1fr; }
+  ol.steps li { grid-template-columns: 44px 1fr; padding: 16px; }
+  ol.reasons li { grid-template-columns: 44px 1fr; gap: 6px 12px; }
+  ol.reasons li span { grid-column: 2; }
+  .foot-grid { grid-template-columns: 1fr; }
+  .contact { padding: 24px; }
+  .col { padding: 22px; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="#top"><b>Strategy Emphasis Proposal</b><span>A student proposal</span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#why">Why</a>
+      <a href="#emphases">Emphases</a>
+      <a href="#how">How it works</a>
+      <a href="#compare">Compare</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="btn" href="#contact">Discuss</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="hero">
+    <div class="inner">
+      <div class="eyebrow">Student proposal for the BYU Marriott Strategy program</div>
+      <h1>Technical emphases for the Strategy major</h1>
+      <p class="sub">Strategy teaches students how to think. Three named emphases, each four courses and almost all taught outside the business school, let every graduate also show what they can do.</p>
+    </div>
+  </div>
+
+  <section id="why">
+    <div class="inner">
+      <div class="eyebrow">The case</div>
+      <h2>Why add an emphasis</h2>
+      <p class="callout">I have been told by two of the three MBB firms that a majority of Strategy students lack hard skills, and that the strategic thinking can be taught on the job. An emphasis closes that gap with four courses that show what a graduate can already do.</p>
+      <ol class="reasons">
+        <li><b>It makes the degree easy to read.</b><span>A line such as "Strategy, Econometrics emphasis" tells a recruiter which tools the graduate has.</span></li>
+        <li><b>It fits the major as built.</b><span>The major is 64 of 120 credits and students already take three electives, so four outside courses fit with approval.</span></li>
+        <li><b>ACME shows the model works.</b><span>ACME requires a concentration of usually four to five courses, and the American Mathematical Society named it an Exemplary Program of 2024.</span></li>
+        <li><b>It gives the tracks a technical spine.</b><span>The Research track points to quantitative electives without naming them, and emphases supply the named lists.</span></li>
+        <li><b>It matches a fast growing hiring need.</b><span>Postings for forward deployed engineer roles rose more than 1,000% from January to August 2026 against a year earlier, while tech postings grew 13%. The role pairs technical work with client facing problem solving, so a Strategy graduate with a technical emphasis has a path into it.</span></li>
+        <li><b>It borrows credibility.</b><span>Eleven of the twelve courses are taught by the department that owns the subject, and the Strategy core stays unchanged.</span></li>
+      </ol>
+    </div>
+  </section>
+
+
+  <section id="emphases">
+    <div class="inner">
+      <div class="eyebrow">The emphases</div>
+      <h2>The three emphases</h2>
+      <p class="lead">Each list is four courses with current BYU catalog numbers. The prerequisite notes come from catalog and department pages, and the prerequisites themselves are not counted in the four.</p>
+      <div class="emph">
+
+        <article class="card">
+          <div>
+            <div class="dept">Economics</div>
+            <h3>Econometrics</h3>
+          </div>
+          <p class="can">Estimate causal and predictive relationships in real data, apply machine learning to economic questions, and judge the evidence behind a result.</p>
+          <ul class="courses">
+            <li><span class="code">ECON 388</span><span class="ctitle">Introduction to Econometrics</span></li>
+            <li><span class="code">ECON 398</span><span class="ctitle">Applied Econometrics</span></li>
+            <li><span class="code">ECON 588</span><span class="ctitle">Advanced Econometrics</span></li>
+            <li><span class="code">ECON 484</span><span class="ctitle">Machine Learning for Economists</span></li>
+          </ul>
+          <p class="note"><b>Prerequisites:</b> ECON 388 lists ECON 378 (Statistics for Economists) first. ECON 398 and ECON 588 each require ECON 388. ECON 484 requires ECON 380 and ECON 388. ECON 398 was formerly numbered ECON 488.</p>
+        </article>
+
+        <article class="card">
+          <div>
+            <div class="dept">Computer Science and Strategy</div>
+            <h3>Computer Science or Product Management</h3>
+          </div>
+          <p class="can">Write and structure real software, reason about algorithms, and take a digital product from idea to an AI built prototype.</p>
+          <ul class="courses">
+            <li><span class="code">CS 111</span><span class="ctitle">Introduction to Computer Science</span></li>
+            <li><span class="code">CS 235</span><span class="ctitle">Data Structures and Algorithms</span></li>
+            <li><span class="code">CS 240</span><span class="ctitle">Advanced Software Construction</span></li>
+            <li><span class="code">STRAT 490R</span><span class="ctitle">Creating Digital Products with AI: Strategy &amp; Prototyping</span></li>
+          </ul>
+          <p class="note"><b>Prerequisites:</b> CS 235 requires CS 111 or CS 142, and CS 240 requires CS 235. ACME notes that CS 240 needs an add code from the CS department. STRAT 490R is the one Marriott School course in the proposal, and the program guide places it in the fall of junior year as the first step of the Product Management track. CS 236 (Discrete Structures) is a common swap.</p>
+        </article>
+
+        <article class="card">
+          <div>
+            <div class="dept">Political Science and Economics</div>
+            <h3>Public Policy and Political Economy</h3>
+          </div>
+          <p class="can">Compare policy options with cost benefit analysis, and explain the political and economic forces behind them at home and across borders.</p>
+          <ul class="courses">
+            <li><span class="code">POLI 331</span><span class="ctitle">Politics and Public Policy</span></li>
+            <li><span class="code">POLI 332</span><span class="ctitle">Public Policy Analysis</span></li>
+            <li><span class="code">POLI 372</span><span class="ctitle">International Political Economy</span></li>
+            <li><span class="code">ECON 475</span><span class="ctitle">Public Economics</span></li>
+          </ul>
+          <p class="note"><b>Prerequisites:</b> ECON 475 requires ECON 378 and ECON 380. POLI 331 recommends POLI 200.</p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="inner">
+      <div class="eyebrow">The model</div>
+      <h2>How it would work</h2>
+      <p class="lead">This proposal is modeled after the ACME concentrations.</p>
+      <div class="compare-cols">
+        <div class="col acme-col">
+          <div class="col-tag">ACME today</div>
+          <h3>How ACME does it</h3>
+          <p>ACME students complete a concentration of usually four to five courses in an application area, chosen from an approved list or a custom track approved by the ACME Board. They declare it with the program advisor, who builds it into MyMap, and it must be in place before graduation.</p>
+        </div>
+        <div class="col prop-col">
+          <div class="col-tag">Proposed</div>
+          <h3>The proposed model for Strategy</h3>
+          <ol class="steps">
+        <li><span><b>The emphasis is optional.</b> The Strategy core stays exactly as it is for every student.</span></li>
+        <li><span><b>It is declared at application.</b> A student who wants an emphasis declares it when applying to the program. There are no exceptions.</span></li>
+        <li><span><b>It comes with a clean four year plan.</b> The application shows a course plan that reaches graduation in four years.</span></li>
+        <li><span><b>Senior year has room.</b> The senior year Strategy core is lighter, so the four courses fit.</span></li>
+        <li><span><b>Four courses from one list.</b> Each emphasis is one of the three lists above, taken outside the Marriott School except STRAT 490R.</span></li>
+        <li><span><b>It shows on the record.</b> Proposed: a transcript notation or certificate, so employers can see it.</span></li>
+      </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="inner">
+      <div class="eyebrow">Side by side</div>
+      <h2>Comparing the three</h2>
+      <p class="lead">What each emphasis teaches and where it fits.</p>
+      <div class="table-wrap wide">
+        <table>
+          <thead>
+            <tr><th scope="col">Emphasis</th><th scope="col">Econometrics</th><th scope="col">Computer Science or Product Management</th><th scope="col">Public Policy and Political Economy</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Host departments</th><td>Economics</td><td>Computer Science, plus one Strategy course</td><td>Political Science and Economics</td></tr>
+            <tr><th scope="row">Graduates can</th><td>Estimate relationships in real data and apply machine learning to economic questions.</td><td>Write and structure software, reason about algorithms, and build a digital product prototype with AI tools.</td><td>Compare policy options and explain the political and economic forces behind them.</td></tr>
+            <tr><th scope="row">Core methods</th><td>Regression, panel data, instrumental variables and discrete choice models, with Stata coding.</td><td>Programming, data structures, algorithms, software construction, and AI assisted product prototyping.</td><td>Policy analysis, cost benefit analysis, international political economy and public economics.</td></tr>
+            <tr><th scope="row">Suited to (author's view)</th><td>Consulting, policy analysis, research</td><td>Technology, product management</td><td>Global business</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="inner">
+      <div class="contact" style="margin-top:0">
+        <div>
+          <h3>Discuss this proposal</h3>
+          <p>Questions, corrections and course swaps are welcome. Each list can change if a host department prefers a different set.</p>
+          <p class="who">Kimball Hansen, Strategy student. Email: kjh11@byu.edu</p>
+        </div>
+        <a class="btn" href="mailto:kjh11@byu.edu">Email Kimball</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="inner">
+      <div class="eyebrow">References</div>
+      <h2>Sources</h2>
+      <p class="lead">Program details and course numbers were checked against these pages in December 2026.</p>
+      <ul class="sources">
+        <li><a href="https://acme.byu.edu/concentrations-in-acme">ACME concentrations</a></li>
+        <li><a href="https://acme.byu.edu/faq">ACME FAQ</a></li>
+        <li><a href="https://acme.byu.edu/business-strategy">ACME Business Strategy concentration</a></li>
+        <li><a href="https://acme.byu.edu/computer-science">ACME Computer Science concentration</a></li>
+        <li><a href="https://acme.byu.edu/data-science">ACME Data Science concentration</a></li>
+        <li><a href="https://acme.byu.edu/economics">ACME Economics concentration</a></li>
+        <li><a href="https://marriott.byu.edu/strat/academics/what-will-i-study/overview">Strategy program overview</a></li>
+        <li><a href="https://strategy.byu.edu/flowchart">Strategy flowchart</a></li>
+        <li><a href="https://strategy.byu.edu/tracks">Strategy tracks and electives</a></li>
+        <li><a href="https://strategy.byu.edu/courses">Strategy course list</a></li>
+        <li><a href="https://fortune.com/2026/09/03/forward-deployed-engineers-fast-growing-six-figure-silicon-valley-job-integrate-ai-with-customers-tech-careers-palantir/">Fortune on forward deployed engineer postings, citing Lightcast</a></li>
+        <li><a href="https://byu-strategy.github.io/program-guide/02-tracks.html">Strategy program guide, tracks</a></li>
+        <li><a href="https://economics.byu.edu/list-of-courses-offered">Economics courses and prerequisites</a></li>
+        <li><a href="https://catalog.byu.edu/courses/01580-001">ECON 388 catalog entry</a></li>
+        <li><a href="https://catalog.byu.edu/courses/11694-001">ECON 398 catalog entry</a></li>
+        <li><a href="https://catalog.byu.edu/courses/01634-001">ECON 588 catalog entry</a></li>
+        <li><a href="https://catalog.byu.edu/courses/13728-000">ECON 484 catalog entry</a></li>
+        <li><a href="https://cs.byu.edu/documents/56/flow_chart_-_computer_science_minor_2025.pdf">Computer Science minor flowchart</a></li>
+        <li><a href="https://catalog.byu.edu/courses/12495-000">POLI 331 catalog entry</a></li>
+        <li><a href="https://catalog.byu.edu/courses/12496-000">POLI 332 catalog entry</a></li>
+        <li><a href="https://catalog.byu.edu/courses/07582-001">POLI 372 catalog entry</a></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="inner">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <b>Strategy Emphasis Proposal</b>
+        <p>A student proposal for technical emphases in the BYU Marriott Strategy program. It is not an official BYU or Marriott School page.</p>
+      </div>
+      <div>
+        <h4>Proposal</h4>
+        <ul>
+          <li><a href="#why">Why add an emphasis</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Emphases</h4>
+        <ul>
+          <li><a href="#emphases">Econometrics</a></li>
+          <li><a href="#emphases">Computer Science or Product</a></li>
+          <li><a href="#emphases">Public Policy</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Reference</h4>
+        <ul>
+          <li><a href="#compare">Comparison</a></li>
+          <li><a href="#sources">Sources</a></li>
+          <li><a href="https://strategy.byu.edu">Strategy program site</a></li>
+          <li><a href="https://acme.byu.edu">ACME program site</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-base">Discussion draft, December 2026. Course numbers and titles were checked against BYU catalog, ACME and department pages. Prerequisites and availability change, so confirm each list with advisement before declaring.</div>
+  </div>
+</footer>
+
+</body>
+</html>
